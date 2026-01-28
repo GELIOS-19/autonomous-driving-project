@@ -1,0 +1,146 @@
+data:
+  dataset: autopilot
+  split: val
+  subset: null
+  transforms:
+    camera_front:
+      augmentation:
+        color_jitter:
+        - 0.1
+        - 0.1
+        - 0.1
+        - 0.05
+        enabled: true
+        gaussian_noise_std: 0.01
+        horizontal_flip_prob: 0.0
+        random_grayscale_prob: 0.1
+      normalize_mean:
+      - 0.485
+      - 0.456
+      - 0.406
+      normalize_std:
+      - 0.229
+      - 0.224
+      - 0.225
+      output_size:
+      - 160
+      - 704
+    depth:
+      clip_max: 50.0
+      clip_min: 0.0
+      output_size:
+      - 160
+      - 704
+      value_scale: 0.02
+    lidar_bev:
+      hist_max_per_pixel: 5
+      pixels_per_meter: 8
+      x_meters_max: 16
+      y_meters_max: 32
+      z_meters_cutoff: -2.3
+    semantic:
+      ignore_index: 255
+      output_size:
+      - 160
+      - 704
+model:
+  camera_encoder:
+    architecture: regnety_032
+    out_indices:
+    - 1
+    - 2
+    - 3
+    - 4
+    pretrained: true
+    target_channels_per_scale:
+    - 128
+    - 320
+    - 768
+    - 1792
+  embedding_dim: 1024
+  fpn_channels: 512
+  fpn_upsample_factor: 2
+  fusion:
+    attn_dropout: 0.0
+    channels_per_scale:
+    - 128
+    - 320
+    - 768
+    - 1792
+    emb_dropout: 0.0
+    image_anchor_hw:
+    - 5
+    - 22
+    lidar_anchor_hw:
+    - 8
+    - 8
+    mlp_expansion: 4
+    num_heads: 8
+    num_layers_per_scale: 1
+    resid_dropout: 0.0
+    use_velocity: true
+  lidar_encoder:
+    architecture: regnety_032
+    in_channels: 2
+    out_indices:
+    - 1
+    - 2
+    - 3
+    - 4
+    pretrained: false
+    target_channels_per_scale:
+    - 128
+    - 320
+    - 768
+    - 1792
+train:
+  batch_size: 8
+  checkpoints:
+    keep_last_k: 3
+    output_dir: perception/runs/checkpoints
+    resume_from: null
+    save_every: 50m
+    save_every_epochs: 1
+  dataset_config_path: perception/configs/default.yml
+  decoders:
+    decoder_input_level: p2
+    depth_apply_sigmoid: true
+    hd_map_num_classes: 3
+    segmentation_ignore_index: 255
+    segmentation_num_classes: 20
+    vehicle_head_channels: 64
+    vehicle_orientation_bins: 12
+  device: cuda
+  distributed:
+    backend: nccl
+    enabled: false
+    init_method: env://
+  experiment_id: auxiliary_training
+  grad_accumulation_steps: 4
+  grad_clip_norm: null
+  log_interval: 8
+  losses:
+    depth: 5.0
+    hd_map: 10.0
+    segmentation: 10.0
+    segmentation_dice_weight: 0.5
+    segmentation_label_smoothing: 0.05
+    vehicle_heatmap: 1.0
+    vehicle_orientation: 1.0
+    vehicle_regression: 1.0
+  max_epochs: 100
+  max_steps_per_epoch: null
+  num_workers: 16
+  optimizer:
+    betas:
+    - 0.9
+    - 0.999
+    learning_rate: 0.0001
+    weight_decay: 0.01
+  tensorboard:
+    enabled: true
+    flush_secs: 2
+    log_dir: perception/runs/tensorboard_logs
+  use_mixed_precision: false
+  validate_every_n_epochs: null
+  validation_dataset_config_path: null

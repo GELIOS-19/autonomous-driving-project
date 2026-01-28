@@ -1,0 +1,44 @@
+end_to_end:
+  dataset_config_path: planning/config/default.yml
+  validation_dataset_config_path: null
+  batch_size: 2
+  num_workers: 4
+  max_epochs: 30
+  max_steps_per_epoch: null
+  validate_every_n_epochs: null
+  device: cuda
+  use_mixed_precision: true
+  use_perception_loss: true
+  grad_accumulation_steps: 15
+  grad_clip_norm: null
+  log_interval: 10
+  optimizer:
+    learning_rate: 0.0005
+    weight_decay: 0.0001
+    betas: [0.9, 0.999]
+  loss_weights:
+    traj: 1.0
+    nll: 1.0
+    smooth: 0.0
+    sem: 0.0
+    cls: 0.0
+    box: 0.0
+    perception: 1.0
+  backbone:
+    checkpoint_path: ""
+    freeze_backbone: true
+    transfuser_preset: current
+  checkpoints:
+    output_dir: runs/end_to_end/checkpoints
+    save_every_epochs: 1
+    save_every: null
+    resume_from: null
+    keep_last_k: 3
+  tensorboard:
+    enabled: true
+    log_dir: runs/end_to_end/tensorboard
+    flush_secs: 2
+  distributed:
+    enabled: false
+    backend: nccl
+    init_method: env://

@@ -1,0 +1,28 @@
+name: cs-4641-project
+channels:
+  - defaults
+  - conda-forge
+  - nvidia
+  - pytorch
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - torch==2.9.0 --index-url https://download.pytorch.org/whl/cu126
+      - torchvision --index-url https://download.pytorch.org/whl/cu126
+      - carla==0.9.16
+      - datasets
+      - notebook
+      - ipywidgets
+      - pydantic
+      - pytest
+      - pillow
+      - numpy
+      - pygame
+      - polars
+      - matplotlib
+      - python-dotenv
+      - tqdm
+      - timm
+      - tensorboard
+      - opencv-python

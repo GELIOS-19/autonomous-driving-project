@@ -1,0 +1,86 @@
+planning:
+  data:
+    dataset: autopilot
+    split: train
+    horizon: 8
+    subset: null
+    include_perception_labels: true
+  transforms:
+    lidar_bev:
+      pixels_per_meter: 8
+      hist_max_per_pixel: 5
+      x_meters_max: 32
+      y_meters_max: 32
+      z_meters_cutoff: -2.3
+    camera_front:
+      output_size: [160, 704]
+      normalize_mean: [0.485, 0.456, 0.406]
+      normalize_std: [0.229, 0.224, 0.225]
+      augmentation:
+        enabled: false
+        horizontal_flip_prob: 0.0
+        color_jitter: [0.0, 0.0, 0.0, 0.0]
+        random_grayscale_prob: 0.0
+        gaussian_noise_std: 0.0
+  model:
+    bev_channels: 2
+    hidden_size: 256
+    ego_state_dim: 8
+    max_horizon: 8
+    num_transformer_layers: 2
+    num_attention_heads: 4
+    dropout: 0.1
+    moe:
+      num_experts: 4
+      shared_experts: 1
+      top_k: 2
+      router_hidden_dim: 256
+      expert_hidden_dim: 256
+      dropout: 0.1
+    trajectory_head:
+      hidden_dim: 128
+      output_dim: 3
+      min_log_sigma: -5.0
+      max_log_sigma: 1.5
+  loader:
+    batch_size: 4
+    num_workers: 4
+    shuffle: true
+  training:
+    dataset_config_path: default.yml
+    validation_dataset_config_path: null
+    batch_size: 10
+    num_workers: 4
+    max_epochs: 30
+    max_steps_per_epoch: null
+    validate_every_n_epochs: null
+    device: cuda
+    use_mixed_precision: true
+    grad_accumulation_steps: 3
+    grad_clip_norm: null
+    log_interval: 30
+    optimizer:
+      learning_rate: 0.001
+      weight_decay: 0.0001
+      betas: [0.9, 0.999]
+    loss_weights:
+      traj: 1.0
+      nll: 1.0
+      smooth: 0.0
+      sem: 0.0
+      cls: 0.0
+      box: 0.0
+    checkpoints:
+      output_dir: runs/planning/checkpoints
+      save_every_epochs: 1
+      save_every: 50m # e.g., "50m", "2h", "1800s" to enable time-based checkpoints
+      resume_from: null
+      keep_last_k: 3
+    tensorboard:
+      enabled: true
+      log_dir: runs/planning/tensorboard
+      flush_secs: 2
+    distributed:
+      enabled: false
+      backend: nccl
+      init_method: env://

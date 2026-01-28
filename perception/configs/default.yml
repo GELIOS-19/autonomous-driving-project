@@ -1,0 +1,108 @@
+# Default configuration for data loading, model setup, and auxiliary training
+
+data:
+  dataset: autopilot
+  split: train
+  subset: null
+  transforms:
+    camera_front:
+      output_size: [160, 704]
+      normalize_mean: [0.485, 0.456, 0.406]
+      normalize_std: [0.229, 0.224, 0.225]
+      augmentation:
+        enabled: true
+        horizontal_flip_prob: 0.0
+        color_jitter: [0.1, 0.1, 0.1, 0.05]
+        random_grayscale_prob: 0.1
+        gaussian_noise_std: 0.01
+    lidar_bev:
+      pixels_per_meter: 8
+      hist_max_per_pixel: 5
+      x_meters_max: 16
+      y_meters_max: 32
+      z_meters_cutoff: -2.3
+    semantic:
+      output_size: [160, 704]
+      ignore_index: 255
+    depth:
+      output_size: [160, 704]
+      value_scale: 0.02
+      clip_min: 0.0
+      clip_max: 50.0
+
+model:
+  camera_encoder:
+    architecture: regnety_032
+    pretrained: true
+    out_indices: [1, 2, 3, 4]
+    target_channels_per_scale: [128, 320, 768, 1792]
+  lidar_encoder:
+    architecture: regnety_032
+    pretrained: false
+    in_channels: 2
+    out_indices: [1, 2, 3, 4]
+    target_channels_per_scale: [128, 320, 768, 1792]
+  fusion:
+    channels_per_scale: [128, 320, 768, 1792]
+    image_anchor_hw: [5, 22]
+    lidar_anchor_hw: [8, 8]
+    num_heads: 8
+    mlp_expansion: 4
+    num_layers_per_scale: 1
+    emb_dropout: 0.0
+    attn_dropout: 0.0
+    resid_dropout: 0.0
+    use_velocity: true
+  embedding_dim: 1024
+  fpn_channels: 512
+  fpn_upsample_factor: 2
+
+train:
+  dataset_config_path: perception/configs/default.yml
+  validation_dataset_config_path: null
+  batch_size: 8
+  num_workers: 16
+  max_epochs: 100
+  max_steps_per_epoch: null
+  validate_every_n_epochs: null
+  device: cuda
+  log_interval: 8
+  use_mixed_precision: false
+  grad_accumulation_steps: 4
+  grad_clip_norm: null
+  experiment_id: auxiliary_training
+  optimizer:
+    learning_rate: 0.0001
+    weight_decay: 0.01
+    betas: [0.9, 0.999]
+  losses:
+    segmentation: 10.0
+    segmentation_dice_weight: 0.5
+    segmentation_label_smoothing: 0.05
+    depth: 5.0
+    hd_map: 10.0
+    vehicle_heatmap: 1.0
+    vehicle_orientation: 1.0
+    vehicle_regression: 1.0
+  decoders:
+    decoder_input_level: p2
+    segmentation_num_classes: 20
+    segmentation_ignore_index: 255
+    depth_apply_sigmoid: true
+    hd_map_num_classes: 3
+    vehicle_orientation_bins: 12
+    vehicle_head_channels: 64
+  tensorboard:
+    enabled: true
+    log_dir: runs/perception/tensorboard
+    flush_secs: 2
+  distributed:
+    enabled: false
+    backend: nccl
+    init_method: env://
+  checkpoints:
+    output_dir: runs/perception/checkpoints
+    save_every_epochs: 1
+    save_every: 50m
+    resume_from: null
+    keep_last_k: 3

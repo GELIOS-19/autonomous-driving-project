@@ -1,0 +1,19 @@
+name: cs_4641_project
+
+services:
+  carla:
+    image: carlasim/carla:0.9.16
+    network_mode: host
+    gpus: all
+    ipc: host
+    shm_size: "2g"
+    stdin_open: true
+    tty: true
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      - DISPLAY=${DISPLAY}
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    command: bash
